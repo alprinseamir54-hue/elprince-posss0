@@ -1,0 +1,611 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head>  <meta charset="UTF-8" />  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />  <title>سوبر ماركت البرنس — نظام الكاشير</title>  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>  <style>    :root { --bg:#fff5f5; --card:#fff; --red:#c81e1e; --red-dark:#7f1d1d; --red-soft:#fee2e2; --red-border:#fca5a5; --text:#111827; --muted:#6b7280; --green:#15803d; --amber:#b45309; }    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif; }    body { margin:0; background:var(--bg); color:var(--text); padding-bottom:84px; font-size:15px; }    .app-header { background:linear-gradient(135deg,var(--red-dark),var(--red)); color:#fff; padding:13px 15px; display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; z-index:30; box-shadow:0 3px 10px rgba(127,29,29,.25); }    .app-header h1 { margin:0; font-size:1.06rem; font-weight:800; }    .app-header small { display:block; font-size:.74rem; opacity:.92; }    .container { max-width:720px; margin:0 auto; padding:10px; }    .view { display:none; } .view.active { display:block; }    .panel { background:var(--card); border:1px solid var(--red-border); border-radius:14px; padding:12px; margin-bottom:10px; box-shadow:0 2px 6px rgba(200,30,30,.06); }    .panel-title { margin:0 0 10px; font-size:.98rem; font-weight:800; color:var(--red-dark); border-bottom:1px solid var(--red-soft); padding-bottom:6px; display:flex; justify-content:space-between; align-items:center; gap:8px; }    .form-row { display:flex; gap:8px; margin-bottom:8px; flex-wrap:wrap; }    input,select,textarea { width:100%; padding:10px 12px; border:1px solid var(--red-border); border-radius:10px; font-size:.92rem; background:#fff; color:var(--text); }    .form-row>input,.form-row>select { flex:1 1 130px; width:auto; }    input:focus,select:focus,textarea:focus { outline:none; border-color:var(--red); }    button { border:none; border-radius:10px; padding:10px 13px; font-size:.9rem; font-weight:800; cursor:pointer; }    .btn-primary { background:var(--red); color:#fff; } .btn-primary:active { background:var(--red-dark); }    .btn-secondary { background:var(--red-soft); color:var(--red-dark); } .btn-mini { padding:5px 9px; font-size:.76rem; border-radius:8px; }    .cat-bar { display:flex; gap:6px; overflow-x:auto; padding-bottom:6px; margin-bottom:8px; }    .cat-chip { flex:0 0 auto; background:#fff5f5; color:var(--red-dark); border:1px solid var(--red-border); border-radius:999px; padding:5px 11px; font-size:.78rem; font-weight:800; }    .cat-chip.active { background:var(--red); color:#fff; border-color:var(--red); }    .grid-2 { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; }    .grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }    @media (max-width:520px){ .grid-3 { grid-template-columns:repeat(2,1fr); } }    .item-tile { background:#fffafa; border:1px solid var(--red-border); border-radius:12px; padding:10px; text-align:right; display:flex; flex-direction:column; justify-content:space-between; gap:6px; }    .item-name { font-weight:800; font-size:.9rem; margin-bottom:2px; }    .item-info { font-size:.73rem; color:var(--muted); margin-bottom:4px; }    .item-price { font-weight:900; font-size:.95rem; color:var(--red); }    .bill-line { display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px dashed var(--red-border); gap:8px; }    .stepper { display:flex; align-items:center; gap:6px; }    .stepper button { width:30px; height:30px; padding:0; background:var(--red-soft); color:var(--red-dark); }    .summary-row,.summary-total { display:flex; justify-content:space-between; margin:6px 0; font-size:.92rem; }    .summary-total { margin-top:8px; padding-top:8px; border-top:2px solid var(--red); font-weight:900; font-size:1.08rem; color:var(--red-dark); }    .stat-card { background:var(--card); border:1px solid var(--red-border); border-right:4px solid var(--red); border-radius:12px; padding:10px; }    .stat-card small { display:block; font-size:.74rem; color:var(--muted); } .stat-card strong { font-size:1.02rem; color:var(--red-dark); }    .record-card { border:1px solid var(--red-border); background:#fffafa; border-radius:10px; padding:9px; margin-bottom:8px; }    .record-top { display:flex; justify-content:space-between; align-items:center; font-weight:800; margin-bottom:4px; gap:6px; flex-wrap:wrap; }    .record-sub { font-size:.78rem; color:var(--muted); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; }    .pill { display:inline-block; padding:2px 8px; border-radius:999px; font-size:.72rem; font-weight:800; }    .pill-red { background:var(--red-soft); color:var(--red-dark); } .pill-green { background:#dcfce7; color:var(--green); } .pill-amber { background:#fef3c7; color:var(--amber); }    .scanner-box { display:none; margin-top:8px; border:1px solid var(--red-border); border-radius:12px; padding:8px; background:#fffafa; }    .qr-reader { width:100%; border-radius:10px; overflow:hidden; }    .ai-reply-box { background:#fffafa; border:1px solid var(--red-border); border-radius:10px; padding:10px; min-height:76px; font-size:.88rem; line-height:1.65; white-space:pre-line; }    .banner-msg { position:fixed; top:64px; left:12px; right:12px; max-width:680px; margin:0 auto; background:var(--red-dark); color:#fff; padding:10px 12px; border-radius:10px; font-weight:700; font-size:.88rem; z-index:50; display:none; box-shadow:0 4px 12px rgba(0,0,0,.22); }    .bottom-bar { position:fixed; bottom:0; left:0; right:0; background:#fff; border-top:2px solid var(--red-border); display:grid; grid-template-columns:repeat(6,1fr); z-index:30; }    .bar-btn { background:transparent; color:var(--muted); border-radius:0; padding:10px 2px; font-size:.72rem; }    .bar-btn.active { color:var(--red); background:#fff5f5; border-top:3px solid var(--red); }    .inv-line { display:flex; justify-content:space-between; font-size:.8rem; padding:3px 0; border-bottom:1px dashed var(--red-soft); }    @media (min-width:768px) {      body { font-size:16px; padding-bottom:92px; }      .container { max-width:1200px; padding:16px; }      .app-header { padding:16px 24px; }      .app-header h1 { font-size:1.35rem; }      .panel { padding:16px; border-radius:16px; margin-bottom:14px; }      .panel-title { font-size:1.08rem; }      #view-pos.active { display:grid; grid-template-columns:390px 1fr; gap:14px; align-items:start; }      #view-pos > .panel:nth-child(1), #view-pos > .panel:nth-child(3) { grid-column:1; }      #view-pos > #fav-panel, #view-pos > .panel:nth-child(4) { grid-column:2; }      #view-pos > .panel:nth-child(1) { grid-row:1; }      #view-pos > .panel:nth-child(3) { grid-row:2 / span 2; position:sticky; top:82px; }      #view-pos > #fav-panel { grid-row:1; }      #view-pos > .panel:nth-child(4) { grid-row:2 / span 2; }      .grid-2 { grid-template-columns:repeat(3,1fr); gap:10px; }      .grid-3 { grid-template-columns:repeat(4,1fr); gap:10px; }      #inv-records, #shk-records, #rep-records, #prof-records { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }      .bottom-bar { max-width:1200px; left:50%; transform:translateX(-50%); border-radius:16px 16px 0 0; border-left:2px solid var(--red-border); border-right:2px solid var(--red-border); box-shadow:0 -4px 16px rgba(0,0,0,.08); }      .bar-btn { padding:14px 6px; font-size:.92rem; }    }  </style></head><body>  <header class="app-header">    <div><h1>سوبر ماركت البرنس</h1><small>إدارة جورج سمير برنس • باركود • شكك • مندوبين • مخزون • أرباح</small></div>    <span id="clock-txt" style="font-size:.82rem;font-weight:700;"></span>  </header>  <div id="banner-msg" class="banner-msg"></div>  <main class="container">    <section id="view-pos" class="view active">      <div class="panel">        <div class="panel-title">الباركود والبحث</div>        <div class="form-row"><input id="barcode-search" type="text" placeholder="كود الباركود أو اسم الصنف..." autocomplete="off" /><button type="button" class="btn-primary" id="btn-add-code">إضافة</button></div>        <div class="form-row" style="margin-bottom:0;"><button type="button" class="btn-secondary" style="flex:1;" id="btn-cam-pos">فتح كاميرا الباركود</button><button type="button" class="btn-secondary" id="btn-hold-bill">تعليق فاتورة</button><button type="button" class="btn-secondary" id="btn-resume-bill">استرجاع (<span id="hold-count">0</span>)</button></div>        <div id="scanner-pos" class="scanner-box"><div id="reader-pos" class="qr-reader"></div><div class="form-row" style="margin-top:8px;margin-bottom:0;"><button type="button" class="btn-secondary btn-mini" id="btn-stop-pos">إغلاق الكاميرا</button></div></div>      </div>      <div class="panel" id="fav-panel" style="display:none;"><div class="panel-title">أصناف مفضلة / سريعة</div><div id="fav-grid" class="grid-3"></div></div>      <div class="panel">        <div class="panel-title">الفاتورة الحالية</div><div id="bill-list"></div>        <div class="summary-row"><span>المجموع:</span><strong id="bill-sub">0.00 ج.م</strong></div>        <div class="form-row"><input id="bill-discount" type="number" min="0" step="any" inputmode="decimal" placeholder="خصم (ج.م)" /><select id="bill-promo-select"><option value="">بدون عرض/باكدج</option></select><select id="bill-pay-type"><option value="نقدي">نقدي</option><option value="شك">شك</option><option value="فودافون كاش">فودافون كاش</option><option value="فيزا">فيزا</option></select></div>        <div id="pos-shk-inputs" style="display:none;" class="form-row"><input id="pos-shk-no" type="text" placeholder="رقم الشك" /><input id="pos-shk-person" type="text" placeholder="الاسم / الملاحظة" /></div>        <div class="summary-total"><span>الإجمالي النهائي:</span><span id="bill-total">0.00 ج.م</span></div>        <div class="form-row" style="margin-top:10px;margin-bottom:0;"><button type="button" class="btn-primary" style="flex:2;" id="btn-finish-sale">إتمام البيع</button><button type="button" class="btn-secondary" style="flex:1;" id="btn-clear-bill">تفريغ</button></div>      </div>      <div class="panel"><div class="panel-title">الأصناف</div><div id="pos-cat-bar" class="cat-bar"></div><div id="pos-items-grid" class="grid-2"></div></div>    </section>    <section id="view-shk" class="view">      <div class="panel"><div class="panel-title">إضافة شك جديد</div><form id="shk-add-form"><div class="form-row"><input id="shk-no" type="text" placeholder="رقم الشك" required /><input id="shk-name" type="text" placeholder="اسم الشخص / الجهة" required /></div><div class="form-row"><input id="shk-val" type="number" min="0" step="any" inputmode="decimal" placeholder="المبلغ (ج.م)" required /><select id="shk-side"><option value="لنا">شك لنا</option><option value="علينا">شك علينا</option></select></div><div class="form-row"><input id="shk-date" type="date" required /></div><button type="submit" class="btn-primary" style="width:100%;">حفظ الشك</button></form></div>      <div class="panel"><div class="panel-title">سجل الشكك</div><div id="shk-records"></div></div>    </section>    <section id="view-reps" class="view">      <div class="panel"><div class="panel-title">إضافة مندوب شركة</div><form id="rep-add-form"><div class="form-row"><input id="rep-name" type="text" placeholder="اسم المندوب" required /><input id="rep-company" type="text" placeholder="اسم الشركة" required /></div><div class="form-row"><input id="rep-val" type="number" min="0" step="any" inputmode="decimal" placeholder="المبلغ (ج.م)" required /><select id="rep-side"><option value="علينا">علينا</option><option value="لنا">لنا</option></select></div><div class="form-row"><input id="rep-date" type="date" required /><input id="rep-note" type="text" placeholder="ملاحظة / رقم إذن" /></div><button type="submit" class="btn-primary" style="width:100%;">حفظ بيانات المندوب</button></form></div>      <div class="panel"><div class="panel-title">سجل مندوبين الشركات</div><div id="rep-records"></div></div>    </section>    <section id="view-inv" class="view">      <div class="panel"><div class="panel-title">إضافة أو تحديث صنف بالمخزون</div><form id="inv-add-form"><div class="form-row"><input id="inv-bar" type="text" placeholder="كود الباركود" required /><button type="button" class="btn-secondary" id="btn-cam-inv">مسح باركود</button></div><div id="scanner-inv" class="scanner-box"><div id="reader-inv" class="qr-reader"></div><div class="form-row" style="margin-top:8px;margin-bottom:0;"><button type="button" class="btn-secondary btn-mini" id="btn-stop-inv">إغلاق الكاميرا</button></div></div><div class="form-row"><input id="inv-title" type="text" placeholder="اسم الصنف" required /></div><div class="form-row"><select id="inv-cat"></select><select id="inv-unit"><option value="piece">قطعة / علبة</option><option value="weight">سايب / وزن</option></select></div><div class="form-row"><input id="inv-buy" type="number" min="0" step="any" inputmode="decimal" placeholder="سعر الشراء" required /><input id="inv-sell" type="number" min="0" step="any" inputmode="decimal" placeholder="سعر البيع" required /><input id="inv-count" type="number" min="0" step="any" inputmode="decimal" placeholder="الكمية" required /></div><div class="form-row"><input id="inv-exp" type="date" /><label style="display:flex;align-items:center;gap:6px;font-size:.84rem;font-weight:700;"><input id="inv-fav" type="checkbox" style="width:auto;" /> مفضل</label></div><button type="submit" class="btn-primary" style="width:100%;">حفظ / دمج في المخزون</button></form></div>      <div class="panel"><div class="panel-title">تصوير فاتورة / إدخال مجمع (OCR)</div><textarea id="ocr-text" rows="3" placeholder="سطر لكل صنف: باركود | الاسم | القسم | شراء | بيع | كمية"></textarea><div class="form-row" style="margin-top:8px;margin-bottom:0;"><button type="button" class="btn-secondary" id="btn-ocr-parse">مراجعة الأصناف</button><button type="button" class="btn-primary" id="btn-ocr-merge">دمج في المخزون</button></div><div id="ocr-preview" style="margin-top:8px;"></div></div>      <div class="panel"><div class="panel-title">عروض وباكدجات رمضان والمواسم</div><form id="promo-add-form"><div class="form-row"><input id="promo-name" type="text" placeholder="اسم العرض" required /><select id="promo-type"><option value="percent">خصم نسبة %</option><option value="fixed">خصم مبلغ ج.م</option></select><input id="promo-val" type="number" min="0" step="any" inputmode="decimal" placeholder="قيمة الخصم" required /></div><button type="submit" class="btn-secondary" style="width:100%;">إضافة عرض</button></form><div id="promo-records" style="margin-top:8px;"></div></div>      <div class="panel"><div class="panel-title">المخزون الحالي</div><div id="inv-cat-bar" class="cat-bar"></div><div id="inv-records"></div></div>    </section>    <section id="view-prof" class="view">      <div id="prof-lock-box" class="panel" style="text-align:center;"><div class="panel-title">قسم الأرباح محمي بكلمة سر</div><div class="form-row" style="justify-content:center;margin-bottom:0;"><input id="prof-pin-input" type="password" inputmode="numeric" placeholder="كلمة السر" style="max-width:220px;text-align:center;" /><button type="button" class="btn-primary" id="btn-unlock-prof">فتح الأرباح</button></div></div>      <div id="prof-unlocked-content" style="display:none;">        <div class="panel">          <div class="panel-title"><span>تقسيم المبيعات والتقارير</span><button type="button" class="btn-secondary btn-mini" id="btn-lock-prof">قفل</button></div>          <div class="form-row"><select id="prof-mode"><option value="day">يوم</option><option value="month">شهر</option><option value="year">سنة</option><option value="all">الكل</option></select><input id="prof-date-picker" type="date" /><button type="button" class="btn-secondary btn-mini" id="btn-prof-today">اليوم</button></div>          <div id="compare-box" class="record-sub" style="margin-bottom:8px;"></div>          <div class="grid-2" style="margin-bottom:10px;"><div class="stat-card"><small>إجمالي المبيعات</small><strong id="out-sales">0.00 ج.م</strong></div><div class="stat-card"><small>صافي الربح</small><strong id="out-profit">0.00 ج.م</strong></div><div class="stat-card"><small>المصروفات والهالك</small><strong id="out-exp">0.00 ج.م</strong></div><div class="stat-card"><small>قيمة المخزون</small><strong id="out-stock">0.00 ج.م</strong></div></div>        </div>        <div class="panel"><div class="panel-title">المصروفات والهالك</div><form id="exp-add-form"><div class="form-row"><input id="exp-title" type="text" placeholder="البيان" required /><select id="exp-type"><option value="مصروف">مصروف</option><option value="هالك">هالك</option></select><input id="exp-val" type="number" min="0" step="any" inputmode="decimal" placeholder="المبلغ" required /></div><button type="submit" class="btn-secondary" style="width:100%;">تسجيل مصروف/هالك</button></form><div id="exp-records" style="margin-top:8px;"></div></div>        <div class="panel"><div class="panel-title">سجل الفواتير والمرتجع</div><div id="prof-records"></div></div>      </div>    </section>    <section id="view-ai" class="view">      <div class="panel"><div class="panel-title">مساعد AI للنظام</div><div class="form-row"><input id="ai-prompt-input" type="text" placeholder="اسأل عن النواقص، الصلاحية، الشكك، أو المندوبين..." autocomplete="off" /><button type="button" class="btn-primary" id="btn-ai-send">إرسال</button></div><div class="form-row"><button type="button" class="btn-secondary btn-mini" data-ai-q="ملخص">ملخص</button><button type="button" class="btn-secondary btn-mini" data-ai-q="نواقص">النواقص</button><button type="button" class="btn-secondary btn-mini" data-ai-q="صلاحية">الصلاحية</button><button type="button" class="btn-secondary btn-mini" data-ai-q="مندوبين">المندوبين</button></div><div id="ai-reply-box" class="ai-reply-box">جاهز لمساعدتك.</div></div>    </section>  </main>  <nav class="bottom-bar"><button type="button" class="bar-btn active" data-v="pos">الكاشير</button><button type="button" class="bar-btn" data-v="shk">الشكك</button><button type="button" class="bar-btn" data-v="reps">المندوبين</button><button type="button" class="bar-btn" data-v="inv">المخزون</button><button type="button" class="bar-btn" data-v="prof">الأرباح</button><button type="button" class="bar-btn" data-v="ai">المساعد</button></nav>  <script>    (function () {
+      const STORE = { items:"elprince_pos_v3_items", bills:"elprince_pos_v2_bills", shks:"elprince_pos_v2_shks", reps:"elprince_pos_v2_reps", exp:"elprince_pos_v2_exp", promos:"elprince_pos_v2_promos", holds:"elprince_pos_v2_holds" };
+      const CATEGORIES = ["مجمدات","زيوت وسمنات","حلويات","شبسيات","رمضان","بقوليات","منظفات","ألبان","جبن","شيكولاتات","أيس كريم","مشروبات","معلبات","سجاير","سايب","عام"];
+      const PROFIT_PASS = "7928";
+      const LOW_STOCK_THRESHOLD = 5;
+      const SEED_VERSION = "elprince_seed_v4_custom";
+      const importedItems = [
+        { bar:"7622202340727", title:"تانج برطمان برتقال", cat:"معلبات", unit:"piece", buy:76.00, sell:80, count:3, exp:"", fav:false },
+        { bar:"6223002238538", title:"جل شعر", cat:"منظفات", unit:"piece", buy:4.15, sell:5, count:52, exp:"", fav:false },
+        { bar:"6224000348946", title:"سردين حار مودرن", cat:"معلبات", unit:"piece", buy:38.50, sell:50, count:5, exp:"", fav:false },
+        { bar:"6224000348991", title:"سردين مودرن", cat:"معلبات", unit:"piece", buy:37.50, sell:50, count:5, exp:"", fav:false },
+        { bar:"6211101755018", title:"سردين توليدو", cat:"معلبات", unit:"piece", buy:37.50, sell:50, count:6, exp:"", fav:false },
+        { bar:"6222016713031", title:"توليدو لانشون فراخ عرض 2 علبة", cat:"معلبات", unit:"piece", buy:46.00, sell:50, count:5, exp:"", fav:false },
+        { bar:"6224003147096", title:"كورنبيف كونري", cat:"معلبات", unit:"piece", buy:120.00, sell:180, count:10, exp:"", fav:false },
+        { bar:"7899567247453", title:"كورنبيف بوردون 340 جم", cat:"معلبات", unit:"piece", buy:210.00, sell:220, count:3, exp:"", fav:false },
+        { bar:"6223000580578", title:"بيف الذهبية 340 جم", cat:"معلبات", unit:"piece", buy:40.31, sell:60, count:2, exp:"", fav:false },
+        { bar:"6223000580004", title:"بيفي أمريكانا 340 جم", cat:"معلبات", unit:"piece", buy:61.45, sell:70, count:1, exp:"", fav:false },
+        { bar:"6224000856014", title:"حمص فودي مسلوق 400 جم", cat:"معلبات", unit:"piece", buy:18.95, sell:25, count:2, exp:"", fav:false },
+        { bar:"6224000856809", title:"ذرة حلو فودي 400 جم", cat:"معلبات", unit:"piece", buy:30.61, sell:35, count:8, exp:"", fav:false },
+        { bar:"6390400508218", title:"مشروم سي ريمو 400 جم", cat:"معلبات", unit:"piece", buy:31.18, sell:40, count:8, exp:"", fav:false },
+        { bar:"6211101147035", title:"مشروم توليدو 400 جم ص", cat:"معلبات", unit:"piece", buy:40.00, sell:45, count:5, exp:"", fav:false },
+        { bar:"6210800508055", title:"مشروم سي ريمو حبة كاملة 800 جم", cat:"معلبات", unit:"piece", buy:80.00, sell:85, count:6, exp:"", fav:false },
+        { bar:"9002907007336", title:"شرائح أناناس A.m.R", cat:"معلبات", unit:"piece", buy:120.00, sell:125, count:3, exp:"", fav:false },
+        { bar:"6223000420027", title:"سحلب حلو الشام 150 جم", cat:"معلبات", unit:"piece", buy:26.26, sell:30, count:7, exp:"", fav:false },
+        { bar:"6223001089001", title:"دريم شوكو", cat:"معلبات", unit:"piece", buy:22.86, sell:25, count:3, exp:"", fav:false },
+        { bar:"6223000052518", title:"طحينة الرشيدي 110 جم", cat:"معلبات", unit:"piece", buy:29.50, sell:35, count:4, exp:"", fav:false },
+        { bar:"6223000052501", title:"طحينة الرشيدي 225 جم", cat:"معلبات", unit:"piece", buy:54.90, sell:60, count:3, exp:"", fav:false },
+        { bar:"6223000761014", title:"طحينة البوادي 125 جم", cat:"معلبات", unit:"piece", buy:27.93, sell:35, count:13, exp:"", fav:false },
+        { bar:"6223000761021", title:"طحينة البوادي 250 جم", cat:"معلبات", unit:"piece", buy:52.00, sell:60, count:8, exp:"", fav:false },
+        { bar:"6223000762448", title:"مربى فراولة البوادي 190 جم", cat:"معلبات", unit:"piece", buy:14.47, sell:20, count:1, exp:"", fav:false },
+        { bar:"6223000762073", title:"عسل أسود البوادي 190 جم", cat:"معلبات", unit:"piece", buy:14.47, sell:20, count:9, exp:"", fav:false },
+        { bar:"6223000762066", title:"عسل أسود البوادي 355 جم", cat:"معلبات", unit:"piece", buy:22.79, sell:30, count:5, exp:"", fav:false },
+        { bar:"6223000762042", title:"عسل أسود البوادي 680 جم", cat:"معلبات", unit:"piece", buy:42.22, sell:50, count:3, exp:"", fav:false },
+        { bar:"6221024992537", title:"عسل أبيض هيرو 225 جم", cat:"معلبات", unit:"piece", buy:56.25, sell:60, count:2, exp:"", fav:false },
+        { bar:"6221024992568", title:"عسل أبيض هيرو 365 جم", cat:"معلبات", unit:"piece", buy:90.00, sell:95, count:4, exp:"", fav:false },
+        { bar:"6221078111199", title:"عسل أبيض امتنان 250 جم", cat:"معلبات", unit:"piece", buy:63.44, sell:70, count:3, exp:"", fav:false },
+        { bar:"6221078111274", title:"عسل أبيض امتنان 450 جم", cat:"معلبات", unit:"piece", buy:113.42, sell:120, count:5, exp:"", fav:false },
+        { bar:"6223000052631", title:"حلاوة الرشيدي صغيرة 130 جم", cat:"معلبات", unit:"piece", buy:25.11, sell:30, count:6, exp:"", fav:false },
+        { bar:"6223000052648", title:"حلاوة الرشيدي وسط 230 جم", cat:"معلبات", unit:"piece", buy:50.13, sell:55, count:5, exp:"", fav:false },
+        { bar:"6223000057698", title:"حلاوة الرشيدي شيكولاتة 700 جم", cat:"معلبات", unit:"piece", buy:134.78, sell:145, count:1, exp:"", fav:false },
+        { bar:"6223000055618", title:"حلاوة الرشيدي 700 جم", cat:"معلبات", unit:"piece", buy:121.50, sell:130, count:2, exp:"", fav:false },
+        { bar:"6223000760024", title:"حلاوة البوادي 130 جم", cat:"معلبات", unit:"piece", buy:24.40, sell:35, count:9, exp:"", fav:false },
+        { bar:"6223000760062", title:"حلاوة البوادي 275 جم", cat:"معلبات", unit:"piece", buy:48.81, sell:55, count:12, exp:"", fav:false },
+        { bar:"6223000760109", title:"حلاوة البوادي 570 جم", cat:"معلبات", unit:"piece", buy:93.75, sell:105, count:5, exp:"", fav:false },
+        { bar:"6224007250006", title:"ملح الخير كيس ب 2 ج", cat:"بقوليات", unit:"piece", buy:1.75, sell:2, count:40, exp:"", fav:false },
+        { bar:"6221033001961", title:"مايونيز هاينز ظرف ب 3 ج", cat:"بقوليات", unit:"piece", buy:2.35, sell:3, count:166, exp:"", fav:false },
+        { bar:"6221033001954", title:"كاتشب هاينز ظرف ك ب 2 ج", cat:"معلبات", unit:"piece", buy:1.51, sell:2, count:253, exp:"", fav:false },
+        { bar:"6223000052785", title:"مربى الرشيدي 340 جم", cat:"معلبات", unit:"piece", buy:29.43, sell:35, count:4, exp:"", fav:false },
+        { bar:"6221024990830", title:"مربى فيتراك تين 230 جم", cat:"معلبات", unit:"piece", buy:27.41, sell:35, count:3, exp:"", fav:false },
+        { bar:"6221024990823", title:"مربى فيتراك مشمش 230 جم", cat:"معلبات", unit:"piece", buy:27.41, sell:35, count:3, exp:"", fav:false },
+        { bar:"6221024990816", title:"مربى فيتراك فراولة 230 جم", cat:"معلبات", unit:"piece", buy:27.41, sell:35, count:5, exp:"", fav:false },
+        { bar:"6221024030024", title:"مربى فيتراك مشمش 430 جم", cat:"معلبات", unit:"piece", buy:43.33, sell:50, count:3, exp:"", fav:false },
+        { bar:"6221024030031", title:"مربى فيتراك تين 430 جم", cat:"معلبات", unit:"piece", buy:43.33, sell:50, count:8, exp:"", fav:false },
+        { bar:"6221024030017", title:"مربى فيتراك فراولة 430 جم", cat:"معلبات", unit:"piece", buy:44.00, sell:55, count:4, exp:"", fav:false },
+        { bar:"6221024996016", title:"مربى فيتراك مشمش 850 جم", cat:"معلبات", unit:"piece", buy:75.00, sell:80, count:6, exp:"", fav:false },
+        { bar:"6221024996023", title:"مربى فيتراك تين 850 جم", cat:"معلبات", unit:"piece", buy:73.00, sell:80, count:2, exp:"", fav:false },
+        { bar:"6221024050015", title:"مربى فيتراك فراولة 850 جم", cat:"معلبات", unit:"piece", buy:73.00, sell:80, count:4, exp:"", fav:false },
+        { bar:"6223001089209", title:"كيك برتقال دريم 400 جم", cat:"معلبات", unit:"piece", buy:49.72, sell:55, count:1, exp:"", fav:false },
+        { bar:"6223001089186", title:"كيك فانيليا دريم 400 جم", cat:"معلبات", unit:"piece", buy:49.72, sell:55, count:2, exp:"", fav:false },
+        { bar:"6223001089193", title:"كيك شيكولاتة دريم 400 جم", cat:"معلبات", unit:"piece", buy:49.72, sell:55, count:1, exp:"", fav:false },
+        { bar:"6221012004402", title:"كورن فليكس شوكو بيلو بني", cat:"معلبات", unit:"piece", buy:75.00, sell:85, count:1, exp:"", fav:false },
+        { bar:"6221012251011", title:"كورن فليكس هني بوبس أصفر", cat:"معلبات", unit:"piece", buy:65.00, sell:75, count:2, exp:"", fav:false },
+        { bar:"6221012004440", title:"كورن فليكس فروت رينجز موف", cat:"معلبات", unit:"piece", buy:65.00, sell:75, count:3, exp:"", fav:false },
+        { bar:"6221012251097", title:"كورن فليكس سويت فليكس أزرق", cat:"معلبات", unit:"piece", buy:65.00, sell:75, count:2, exp:"", fav:false },
+        { bar:"5063305012630", title:"شاي ليبتون 100 فتلة عرض مج", cat:"معلبات", unit:"piece", buy:115.00, sell:125, count:6, exp:"", fav:false },
+        { bar:"6223000265277", title:"سمن روابي 50 جم ظرف", cat:"زيوت وسمنات", unit:"piece", buy:9.71, sell:12, count:7, exp:"", fav:false },
+        { bar:"6221155212085", title:"مرقة خضروات 12 مكعب فاين", cat:"بقوليات", unit:"piece", buy:15.00, sell:20, count:6, exp:"", fav:false },
+        { bar:"6221155212122", title:"مرقة دجاج 12 مكعب فاين", cat:"بقوليات", unit:"piece", buy:15.00, sell:20, count:5, exp:"", fav:false },
+        { bar:"6221155212092", title:"مرقة دجاج 8 مكعب", cat:"بقوليات", unit:"piece", buy:12.29, sell:15, count:15, exp:"", fav:false },
+        { bar:"6221007042747", title:"تتبيلة بطاطس ماجي 6 جم", cat:"بقوليات", unit:"piece", buy:3.90, sell:5, count:17, exp:"", fav:false },
+        { bar:"6221007039822", title:"مرقة ماجي شريط قلب أحمر", cat:"بقوليات", unit:"piece", buy:87.00, sell:1, count:293, exp:"", fav:false },
+        { bar:"6221155123763", title:"تتبيلة بطاطس كنوز 3 جم", cat:"بقوليات", unit:"piece", buy:3.52, sell:5, count:17, exp:"", fav:false },
+        { bar:"6221007038030", title:"خلطة حواوشي ماجي 35 جم", cat:"بقوليات", unit:"piece", buy:12.04, sell:15, count:3, exp:"", fav:false },
+        { bar:"6223001086017", title:"كريم شانتيه دريم 45 جم", cat:"بقوليات", unit:"piece", buy:20.16, sell:22, count:5, exp:"", fav:false },
+        { bar:"6221155607836", title:"صلصة فاين فودز 40 جم كيس", cat:"بقوليات", unit:"piece", buy:7.33, sell:8, count:7, exp:"", fav:false },
+        { bar:"6221033002180", title:"صلصة هاينز كيس 35 جم", cat:"بقوليات", unit:"piece", buy:5.58, sell:7, count:2, exp:"", fav:false },
+        { bar:"6223003291983", title:"خلطة دجاج مقرمش 200 جم", cat:"بقوليات", unit:"piece", buy:17.25, sell:22, count:4, exp:"", fav:false },
+        { bar:"6221155146564", title:"فجيتار إكسترا كرسبي فاين 55 جم", cat:"بقوليات", unit:"piece", buy:22.50, sell:25, count:3, exp:"", fav:false },
+        { bar:"6221155199294", title:"خلطة لحمة مفرمة فاين 70 جم", cat:"بقوليات", unit:"piece", buy:18.58, sell:25, count:15, exp:"", fav:false },
+        { bar:"6221155146557", title:"خلطة بشاميل فاين فودز 70 جم", cat:"بقوليات", unit:"piece", buy:14.54, sell:17, count:10, exp:"", fav:false },
+        { bar:"6221007037972", title:"خلطة شاورما دجاج ماجي 30 جم", cat:"بقوليات", unit:"piece", buy:12.50, sell:15, count:7, exp:"", fav:false },
+        { bar:"6221007038184", title:"خلطة مشاوي ماجي 30 جم", cat:"بقوليات", unit:"piece", buy:12.50, sell:15, count:10, exp:"", fav:false },
+        { bar:"6221007038061", title:"خلطة كفتة ماجي 35 جم", cat:"بقوليات", unit:"piece", buy:11.84, sell:15, count:8, exp:"", fav:false },
+        { bar:"6223014211307", title:"أوكسي يدوي 2 كجم", cat:"منظفات", unit:"piece", buy:138.25, sell:145, count:1, exp:"", fav:false },
+        { bar:"6222057610306", title:"باهي 115 جم 10 ج", cat:"منظفات", unit:"piece", buy:7.65, sell:10, count:19, exp:"", fav:false },
+        { bar:"6222057610030", title:"أوكسي 260 جم 25 ج", cat:"منظفات", unit:"piece", buy:22.25, sell:25, count:8, exp:"", fav:false },
+        { bar:"6222057609973", title:"أوكسي 200 جم ب 20 ج", cat:"منظفات", unit:"piece", buy:17.75, sell:20, count:11, exp:"", fav:false },
+        { bar:"6221155146618", title:"فجيتار حار كنوز 35 جم", cat:"بقوليات", unit:"piece", buy:4.72, sell:6, count:23, exp:"", fav:false },
+        { bar:"6221155146632", title:"فجيتار كنوز عادي 35 جم", cat:"بقوليات", unit:"piece", buy:4.72, sell:6, count:5, exp:"", fav:false },
+        { bar:"6221155146601", title:"خلطة الشاورما السوري", cat:"بقوليات", unit:"piece", buy:16.60, sell:17, count:13, exp:"", fav:false },
+        { bar:"6221155146588", title:"خلطة شيش طاووق 30 جم كنوز فاين فودز", cat:"بقوليات", unit:"piece", buy:16.30, sell:17, count:15, exp:"", fav:false },
+        { bar:"6223001030003", title:"بيكينج بودر كوكس", cat:"بقوليات", unit:"piece", buy:3.06, sell:5, count:116, exp:"", fav:false },
+        { bar:"6223001030225", title:"فانيليا كيس", cat:"بقوليات", unit:"piece", buy:70.00, sell:1, count:36, exp:"", fav:false },
+        { bar:"6223001032090", title:"فانيليا برتقال كوكس كيس", cat:"بقوليات", unit:"piece", buy:5.56, sell:6, count:17, exp:"", fav:false },
+        { bar:"6223001039976", title:"كاسترد بالفانلين كوكس 50 جم", cat:"معلبات", unit:"piece", buy:6.16, sell:7, count:8, exp:"", fav:false },
+        { bar:"6223001039969", title:"نشا كوكس 50 جم", cat:"بقوليات", unit:"piece", buy:6.19, sell:7, count:6, exp:"", fav:false },
+        { bar:"6223003942922", title:"خميرة جافة دريم", cat:"بقوليات", unit:"piece", buy:4.12, sell:5, count:13, exp:"", fav:false },
+        { bar:"6223001085416", title:"كيك شيف دريم كيس", cat:"بقوليات", unit:"piece", buy:5.37, sell:6, count:11, exp:"", fav:false },
+        { bar:"6223001030256", title:"كوكس كاسترد بالفانيلين برطمان", cat:"معلبات", unit:"piece", buy:30.00, sell:35, count:3, exp:"", fav:false },
+        { bar:"6223003940287", title:"كريم كراميل دبل", cat:"معلبات", unit:"piece", buy:35.33, sell:45, count:5, exp:"", fav:false },
+        { bar:"6223001086116", title:"كريم كراميل دريم", cat:"معلبات", unit:"piece", buy:19.33, sell:25, count:9, exp:"", fav:false },
+        { bar:"6223001089070", title:"دريم جيلي مانجو علبة", cat:"معلبات", unit:"piece", buy:11.00, sell:15, count:3, exp:"", fav:false },
+        { bar:"6223001085928", title:"دريم آيس شيكولاتة علبة", cat:"معلبات", unit:"piece", buy:20.00, sell:25, count:2, exp:"", fav:false },
+        { bar:"6251136020378", title:"مستردة دره 290 جم", cat:"معلبات", unit:"piece", buy:26.95, sell:30, count:11, exp:"", fav:false },
+        { bar:"6251136019303", title:"كاتشب دره حار 250 جم", cat:"معلبات", unit:"piece", buy:26.64, sell:30, count:12, exp:"", fav:false },
+        { bar:"6251136019297", title:"كاتشب دره حلو", cat:"معلبات", unit:"piece", buy:26.64, sell:30, count:12, exp:"", fav:false },
+        { bar:"6224010433069", title:"كاتشب يلوو جود فرنس 200 جم", cat:"معلبات", unit:"piece", buy:22.23, sell:30, count:1, exp:"", fav:false },
+        { bar:"6224010433076", title:"كاتشب يلوو جود فرنس حار 200 جم", cat:"معلبات", unit:"piece", buy:22.97, sell:30, count:2, exp:"", fav:false },
+        { bar:"6224010433199", title:"مايونيز يلوو جود فرنس 200 جم", cat:"معلبات", unit:"piece", buy:27.02, sell:35, count:1, exp:"", fav:false },
+        { bar:"6224010433205", title:"مستردة يلوو جود فرنس أمريكان 200 جم", cat:"معلبات", unit:"piece", buy:24.75, sell:30, count:2, exp:"", fav:false },
+        { bar:"8715700129181", title:"شطة سريراتشا هاينز", cat:"معلبات", unit:"piece", buy:39.56, sell:45, count:1, exp:"", fav:false },
+        { bar:"6221033171138", title:"شطة حارة أصلي هاينز", cat:"معلبات", unit:"piece", buy:39.56, sell:45, count:3, exp:"", fav:false },
+        { bar:"6221033173217", title:"مستردة هاينز برطمان 235 جم", cat:"معلبات", unit:"piece", buy:43.25, sell:50, count:2, exp:"", fav:false },
+        { bar:"8715700129174", title:"شطة سومطرا هاينز", cat:"معلبات", unit:"piece", buy:39.56, sell:45, count:1, exp:"", fav:false },
+        { bar:"6221033000780", title:"مايونيز ص كيس 125 جم", cat:"معلبات", unit:"piece", buy:27.00, sell:30, count:4, exp:"", fav:false },
+        { bar:"6221033001275", title:"صوص الخردل مستردة كيس 125 جم", cat:"معلبات", unit:"piece", buy:27.00, sell:30, count:1, exp:"", fav:false },
+        { bar:"6221033001602", title:"كاتشب هاينز حار كيس 125 جم", cat:"معلبات", unit:"piece", buy:27.00, sell:30, count:2, exp:"", fav:false },
+        { bar:"6221033001282", title:"صوص باربكيو كيس 125 جم", cat:"معلبات", unit:"piece", buy:27.00, sell:30, count:2, exp:"", fav:false },
+        { bar:"6221033000667", title:"كاتشب هاينز كيس ص 125 جم", cat:"معلبات", unit:"piece", buy:27.00, sell:30, count:6, exp:"", fav:false },
+        { bar:"6221033001657", title:"صوص برجر هاينز 285 جم", cat:"معلبات", unit:"piece", buy:50.29, sell:60, count:8, exp:"", fav:false },
+        { bar:"6223006127265", title:"أوكسي 40 جم ب 5 ج", cat:"منظفات", unit:"piece", buy:3.29, sell:5, count:64, exp:"", fav:false },
+        { bar:"6221033177239", title:"مايونيز هاينز كيس ك 285 جم", cat:"معلبات", unit:"piece", buy:49.47, sell:55, count:9, exp:"", fav:false },
+        { bar:"6221033101289", title:"كاتشب هاينز كيس ك 285 جم", cat:"معلبات", unit:"piece", buy:44.58, sell:50, count:7, exp:"", fav:false },
+        { bar:"6223006620056", title:"صلصة ست البيت 300 جم", cat:"معلبات", unit:"piece", buy:14.58, sell:20, count:4, exp:"", fav:false },
+        { bar:"6223000050521", title:"صلصة الرشيدي الميزان 300 جم", cat:"معلبات", unit:"piece", buy:24.83, sell:30, count:9, exp:"", fav:false },
+        { bar:"6221155607829", title:"صلصة فاين فودز 360 جم", cat:"معلبات", unit:"piece", buy:42.89, sell:45, count:3, exp:"", fav:false },
+        { bar:"6221033000636", title:"صلصة هاينز 360 جم", cat:"معلبات", unit:"piece", buy:35.97, sell:40, count:11, exp:"", fav:false },
+        { bar:"6223001064282", title:"صلصة هارفست برطمان زجاج 320 جم", cat:"معلبات", unit:"piece", buy:28.06, sell:35, count:2, exp:"", fav:false },
+        { bar:"6223001060895", title:"صلصة هارفست 375 جم صفيح", cat:"معلبات", unit:"piece", buy:34.37, sell:40, count:11, exp:"", fav:false },
+        { bar:"6223001061168", title:"صلصة هارفست 800 جم", cat:"معلبات", unit:"piece", buy:64.70, sell:70, count:4, exp:"", fav:false },
+        { bar:"6221033000988", title:"كاتشب هاينز 200", cat:"معلبات", unit:"piece", buy:37.41, sell:42, count:1, exp:"", fav:false },
+        { bar:"032894022011", title:"فول أمريكانا سادة 400 جم", cat:"بقوليات", unit:"piece", buy:18.11, sell:22, count:36, exp:"", fav:false },
+        { bar:"6223001060758", title:"فول هارفست سادة 400 جم", cat:"معلبات", unit:"piece", buy:18.64, sell:22, count:36, exp:"", fav:false },
+        { bar:"6223000350157", title:"بخيره 500 مل", cat:"ألبان", unit:"piece", buy:22.50, sell:25, count:29, exp:"", fav:false },
+        { bar:"6223006520776", title:"عبور لاند شيدر 500 جم", cat:"جبن", unit:"piece", buy:53.91, sell:60, count:1, exp:"", fav:false },
+        { bar:"6223000756652", title:"دومتي فيتا بلس 500 جم", cat:"جبن", unit:"piece", buy:50.66, sell:55, count:14, exp:"", fav:false },
+        { bar:"6223007525756", title:"المراعي رومي 500 جم", cat:"جبن", unit:"piece", buy:46.59, sell:50, count:6, exp:"", fav:false },
+        { bar:"6223007525763", title:"المراعي شيدر 500 جم", cat:"جبن", unit:"piece", buy:46.58, sell:50, count:8, exp:"", fav:false },
+        { bar:"6224009210664", title:"رودس طبيعي 500 جم", cat:"جبن", unit:"piece", buy:81.00, sell:85, count:8, exp:"", fav:false },
+        { bar:"6224009210541", title:"رودس شيدر 500 جم", cat:"جبن", unit:"piece", buy:55.00, sell:60, count:8, exp:"", fav:false },
+        { bar:"6224009210824", title:"رودس رومي 500 جم", cat:"جبن", unit:"piece", buy:55.00, sell:60, count:9, exp:"", fav:false },
+        { bar:"6224009210060", title:"رودس اسطنبولي 500 جم", cat:"جبن", unit:"piece", buy:55.00, sell:60, count:12, exp:"", fav:false },
+        { bar:"6224009210039", title:"رودس فيتا 500 جم", cat:"جبن", unit:"piece", buy:55.00, sell:60, count:23, exp:"", fav:false },
+        { bar:"6224000147006", title:"عبور لاند فيتا 500 جم", cat:"جبن", unit:"piece", buy:53.16, sell:55, count:21, exp:"", fav:false },
+        { bar:"6224009210022", title:"رودس فيتا 250 جم", cat:"جبن", unit:"piece", buy:27.70, sell:30, count:38, exp:"", fav:false },
+        { bar:"6224009210817", title:"رودس رومي 250 جم", cat:"جبن", unit:"piece", buy:28.14, sell:30, count:47, exp:"", fav:false },
+        { bar:"6224009210534", title:"رودس شيدر 250 جم", cat:"جبن", unit:"piece", buy:28.07, sell:30, count:24, exp:"", fav:false },
+        { bar:"6224009210084", title:"رودس زيتون 250 جم", cat:"جبن", unit:"piece", buy:28.07, sell:30, count:32, exp:"", fav:false },
+        { bar:"6223007525008", title:"المراعي فيتا 250 جم", cat:"جبن", unit:"piece", buy:24.18, sell:30, count:43, exp:"", fav:false },
+        { bar:"6223007525398", title:"المراعي رومي 250 جم", cat:"جبن", unit:"piece", buy:24.18, sell:30, count:22, exp:"", fav:false },
+        { bar:"6223007525404", title:"المراعي شيدر 250 جم", cat:"جبن", unit:"piece", buy:24.18, sell:30, count:33, exp:"", fav:false },
+        { bar:"6223000756645", title:"دومتي فيتا 250 جم", cat:"جبن", unit:"piece", buy:27.60, sell:30, count:5, exp:"", fav:false },
+        { bar:"6223006520547", title:"عبور لاند شيدر 250 جم", cat:"جبن", unit:"piece", buy:27.37, sell:30, count:50, exp:"", fav:false },
+        { bar:"6223006520530", title:"عبور لاند رومي 250 جم", cat:"جبن", unit:"piece", buy:26.85, sell:30, count:46, exp:"", fav:false },
+        { bar:"6224000147150", title:"عبور لاند اسطنبولي 250 جم", cat:"جبن", unit:"piece", buy:27.03, sell:30, count:14, exp:"", fav:false },
+        { bar:"6224000147143", title:"عبور لاند فيتا 250 جم", cat:"جبن", unit:"piece", buy:27.03, sell:30, count:47, exp:"", fav:false },
+        { bar:"6223000350256", title:"لبن بخيره 1 لتر", cat:"ألبان", unit:"piece", buy:40.00, sell:45, count:25, exp:"", fav:false },
+        { bar:"6223000660010", title:"أرز الضحي 1 ك", cat:"بقوليات", unit:"piece", buy:38.25, sell:42, count:5, exp:"", fav:false },
+        { bar:"6224008982166", title:"أرز بسمتي كريشنا 1 ك", cat:"بقوليات", unit:"piece", buy:63.50, sell:70, count:6, exp:"", fav:false },
+        { bar:"6225000626102", title:"أرز الفرحة 1 ك", cat:"بقوليات", unit:"piece", buy:28.75, sell:35, count:14, exp:"", fav:false },
+        { bar:"6223000660577", title:"فريك الضحي", cat:"بقوليات", unit:"piece", buy:63.75, sell:70, count:32, exp:"", fav:false },
+        { bar:"6223018390022", title:"دقيق ريتش لاند", cat:"بقوليات", unit:"piece", buy:27.75, sell:30, count:5, exp:"", fav:false },
+        { bar:"6196801843251", title:"أرز سوبر أهلا 1 ك", cat:"بقوليات", unit:"piece", buy:26.00, sell:30, count:1, exp:"", fav:false },
+        { bar:"6224002584014", title:"أرز ست البيت 1 ك", cat:"بقوليات", unit:"piece", buy:31.00, sell:35, count:16, exp:"", fav:false },
+        { bar:"6224008982210", title:"أرز الأسطورة 1 ك", cat:"بقوليات", unit:"piece", buy:23.50, sell:25, count:3, exp:"", fav:false },
+        { bar:"6224008982012", title:"أرز عاصم", cat:"بقوليات", unit:"piece", buy:34.00, sell:38, count:3, exp:"", fav:false },
+        { bar:"6223019321858", title:"أرز غلاوة 1 ك", cat:"بقوليات", unit:"piece", buy:26.00, sell:30, count:1, exp:"", fav:false },
+        { bar:"6223006360549", title:"بسبوسة حبوبة", cat:"بقوليات", unit:"piece", buy:23.30, sell:25, count:14, exp:"", fav:false },
+        { bar:"6224000211080", title:"بسبوسة ماركيز", cat:"بقوليات", unit:"piece", buy:22.00, sell:25, count:17, exp:"", fav:false },
+        { bar:"6224007367001", title:"دقيق حبوبة", cat:"بقوليات", unit:"piece", buy:27.50, sell:30, count:22, exp:"", fav:false },
+        { bar:"622400105525", title:"دقيق كوثر", cat:"بقوليات", unit:"piece", buy:24.50, sell:28, count:9, exp:"", fav:false },
+        { bar:"6224010414440", title:"أرز الزعيم 5 ك", cat:"بقوليات", unit:"piece", buy:153.50, sell:165, count:3, exp:"", fav:false },
+        { bar:"6224001074011", title:"أرز الساعة 5 ك", cat:"بقوليات", unit:"piece", buy:179.50, sell:185, count:3, exp:"", fav:false },
+        { bar:"6223000660027", title:"أرز الضحي 5 ك", cat:"بقوليات", unit:"piece", buy:193.50, sell:200, count:7, exp:"", fav:false },
+        { bar:"6224001074004", title:"أرز الساعة 1 ك", cat:"بقوليات", unit:"piece", buy:36.00, sell:38.50, count:19, exp:"", fav:false },
+        { bar:"6221024120268", title:"شربات فيتراك نعناع", cat:"بقوليات", unit:"piece", buy:114.00, sell:120, count:1, exp:"", fav:false },
+        { bar:"6221024120169", title:"شربات فيتراك ورد", cat:"بقوليات", unit:"piece", buy:110.00, sell:115, count:3, exp:"", fav:false },
+        { bar:"6221024120107", title:"شربات فيتراك مانجو", cat:"بقوليات", unit:"piece", buy:86.16, sell:90, count:3, exp:"", fav:false },
+        { bar:"6221024120213", title:"شربات فيتراك فراولة", cat:"بقوليات", unit:"piece", buy:85.00, sell:90, count:5, exp:"", fav:false },
+        { bar:"6223000433003", title:"بقسماط صغيرة ريتش باك", cat:"بقوليات", unit:"piece", buy:17.00, sell:20, count:6, exp:"", fav:false },
+        { bar:"6223000433027", title:"بقسماط كبير ريتش باك", cat:"بقوليات", unit:"piece", buy:25.50, sell:30, count:12, exp:"", fav:false },
+        { bar:"50", title:"أرز الشرق 1 ك", cat:"بقوليات", unit:"piece", buy:28.00, sell:32, count:50, exp:"", fav:false },
+        { bar:"2470777021054", title:"أرز كريستال 1 ك", cat:"بقوليات", unit:"piece", buy:26.00, sell:30, count:60, exp:"", fav:false },
+        { bar:"6224007367759", title:"أرز حبوبة 5 ك", cat:"بقوليات", unit:"piece", buy:155.00, sell:170, count:2, exp:"", fav:false },
+        { bar:"6333002100749", title:"خل تفاح الرحيق", cat:"بقوليات", unit:"piece", buy:23.00, sell:25, count:10, exp:"", fav:false },
+        { bar:"6225000626119", title:"خل فرحة", cat:"بقوليات", unit:"piece", buy:13.00, sell:15, count:9, exp:"", fav:false },
+        { bar:"6221033175914", title:"خل هاينز", cat:"بقوليات", unit:"piece", buy:22.00, sell:25, count:9, exp:"", fav:false },
+        { bar:"8700216812153", title:"اريال 285 جم ب 25", cat:"منظفات", unit:"piece", buy:22.50, sell:25, count:0, exp:"", fav:false },
+        { bar:"6222057600635", title:"أوكسي 145 جم ب 15", cat:"منظفات", unit:"piece", buy:13.16, sell:15, count:0, exp:"", fav:false },
+        { bar:"6222057610962", title:"أوكسي جل أبيض وألوان 165 مل", cat:"منظفات", unit:"piece", buy:13.00, sell:15, count:3, exp:"", fav:false },
+        { bar:"6222057610924", title:"أوكسي جل أسود 165 مل", cat:"منظفات", unit:"piece", buy:13.00, sell:15, count:5, exp:"", fav:false },
+        { bar:"6221152002016", title:"كلوركس أبيض كيس 300", cat:"منظفات", unit:"piece", buy:8.62, sell:10, count:4, exp:"", fav:false },
+        { bar:"6221152011117", title:"كلوركس ألوان زجاج 475 مل", cat:"منظفات", unit:"piece", buy:34.16, sell:40, count:12, exp:"", fav:false },
+        { bar:"6221152012077", title:"كلوركس ألوان كيس 100 مل", cat:"منظفات", unit:"piece", buy:8.54, sell:10, count:25, exp:"", fav:false },
+        { bar:"6223014217514", title:"أوكسي سائل ليمون 350 مل", cat:"منظفات", unit:"piece", buy:19.08, sell:25, count:21, exp:"", fav:false },
+        { bar:"6221143097380", title:"بريل أخضر 600 مل", cat:"منظفات", unit:"piece", buy:44.06, sell:50, count:18, exp:"", fav:false },
+        { bar:"6223002550647", title:"أوكسي سائل أخضر 600 مل", cat:"منظفات", unit:"piece", buy:38.33, sell:45, count:0, exp:"", fav:false },
+        { bar:"6223014212069", title:"أوكسي سائل يوسفي ب 600 مل", cat:"منظفات", unit:"piece", buy:38.33, sell:45, count:7, exp:"", fav:false },
+        { bar:"8001090349590", title:"فيري أخضر 420 جم", cat:"منظفات", unit:"piece", buy:81.00, sell:90, count:5, exp:"", fav:false },
+        { bar:"8006540843499", title:"اريال يدوي داوني 1.5 كجم", cat:"منظفات", unit:"piece", buy:110.00, sell:115, count:2, exp:"", fav:false },
+        { bar:"6223014211901", title:"باهي يدوي 1.5 كجم", cat:"منظفات", unit:"piece", buy:84.50, sell:90, count:8, exp:"", fav:false },
+        { bar:"6223002550180", title:"أوكسي فول أوتوماتيك 1.5 كجم", cat:"منظفات", unit:"piece", buy:104.36, sell:110, count:10, exp:"", fav:false },
+        { bar:"6223002557486", title:"أوكسي أوتوماتيك 2.500", cat:"منظفات", unit:"piece", buy:192.75, sell:200, count:4, exp:"", fav:false },
+        { bar:"6223001649038", title:"زيت مرجان 600", cat:"زيوت وسمنات", unit:"piece", buy:55.00, sell:60, count:12, exp:"", fav:false },
+        { bar:"6223000260203", title:"روابي قشطة 1.5 ك", cat:"زيوت وسمنات", unit:"piece", buy:186.50, sell:190, count:12, exp:"", fav:false },
+        { bar:"6223000265673", title:"زيت سلايت 700", cat:"زيوت وسمنات", unit:"piece", buy:105.00, sell:110, count:5, exp:"", fav:false },
+        { bar:"6223000265581", title:"زيت عافية بلس 700", cat:"زيوت وسمنات", unit:"piece", buy:101.00, sell:110, count:5, exp:"", fav:false },
+        { bar:"6223000265567", title:"زيت عافية ذرة 700", cat:"زيوت وسمنات", unit:"piece", buy:103.00, sell:110, count:4, exp:"", fav:false },
+        { bar:"6222000579896", title:"زيت كريستال عباد 700", cat:"زيوت وسمنات", unit:"piece", buy:86.50, sell:90, count:5, exp:"", fav:false },
+        { bar:"6222000579872", title:"زيت كريستال ذرة 700", cat:"زيوت وسمنات", unit:"piece", buy:105.00, sell:110, count:5, exp:"", fav:false },
+        { bar:"6223006363564", title:"زيت حبوبة 1.8 لتر", cat:"زيوت وسمنات", unit:"piece", buy:175.00, sell:180, count:2, exp:"", fav:false },
+        { bar:"6223000263716", title:"زيت حلوة 2.25 لتر", cat:"زيوت وسمنات", unit:"piece", buy:201.00, sell:210, count:30, exp:"", fav:false },
+        { bar:"6223000263693", title:"زيت هنادي 2.1 لتر", cat:"زيوت وسمنات", unit:"piece", buy:194.00, sell:200, count:4, exp:"", fav:false },
+        { bar:"6222000512534", title:"زيت قلية 2.1 لتر", cat:"زيوت وسمنات", unit:"piece", buy:190.00, sell:200, count:6, exp:"", fav:false },
+        { bar:"297400505161", title:"زيت هدية 2.1 لتر", cat:"زيوت وسمنات", unit:"piece", buy:194.00, sell:210, count:4, exp:"", fav:false },
+        { bar:"6223000265833", title:"زيت سلايت 700 (دفعة 2)", cat:"زيوت وسمنات", unit:"piece", buy:81.00, sell:90, count:18, exp:"", fav:false },
+        { bar:"6223000265574", title:"زيت عافية عباد 700", cat:"زيوت وسمنات", unit:"piece", buy:84.50, sell:90, count:8, exp:"", fav:false },
+        { bar:"6222000579880", title:"زيت كريستال ذرة 2.2 لتر", cat:"زيوت وسمنات", unit:"piece", buy:310.00, sell:320, count:2, exp:"", fav:false },
+        { bar:"6223000263020", title:"جنة 1.5", cat:"زيوت وسمنات", unit:"piece", buy:182.06, sell:190, count:33, exp:"", fav:false },
+        { bar:"6223000263051", title:"روابي 1.5", cat:"زيوت وسمنات", unit:"piece", buy:183.10, sell:190, count:40, exp:"", fav:false },
+        { bar:"6224001581779", title:"زيت صفين 650", cat:"زيوت وسمنات", unit:"piece", buy:57.00, sell:60, count:32, exp:"", fav:false },
+        { bar:"6224002598141", title:"زيت سهر 650", cat:"زيوت وسمنات", unit:"piece", buy:57.00, sell:60, count:8, exp:"", fav:false },
+        { bar:"6223000264126", title:"زيت حلوة 700", cat:"زيوت وسمنات", unit:"piece", buy:71.00, sell:75, count:5, exp:"", fav:false },
+        { bar:"6223000263945", title:"زيت هنادي 700", cat:"زيوت وسمنات", unit:"piece", buy:71.00, sell:75, count:10, exp:"", fav:false },
+        { bar:"6222000505161", title:"زيت هدية 2.1 لتر", cat:"زيوت وسمنات", unit:"piece", buy:194.00, sell:205, count:4, exp:"", fav:false },
+        { bar:"6222000553827", title:"كريستال أصفر 1.5", cat:"زيوت وسمنات", unit:"piece", buy:193.00, sell:200, count:9, exp:"", fav:false },
+        { bar:"6222000553728", title:"كريستال أبيض 1.5", cat:"زيوت وسمنات", unit:"piece", buy:193.00, sell:200, count:6, exp:"", fav:false },
+        { bar:"6223000265048", title:"جنة يوزيلندي 1.5", cat:"زيوت وسمنات", unit:"piece", buy:185.00, sell:190, count:2, exp:"", fav:false },
+        { bar:"6222000556101", title:"كريستال أصفر 1 ك صافي", cat:"زيوت وسمنات", unit:"piece", buy:136.25, sell:140, count:2, exp:"", fav:false },
+        { bar:"6222000553452", title:"كريستال أصفر 700", cat:"زيوت وسمنات", unit:"piece", buy:97.89, sell:100, count:4, exp:"", fav:false },
+        { bar:"6223000265079", title:"جنة يوزيلندي 700", cat:"زيوت وسمنات", unit:"piece", buy:97.00, sell:100, count:12, exp:"", fav:false },
+        { bar:"6222000507318", title:"زيت ممتاز 700", cat:"زيوت وسمنات", unit:"piece", buy:71.00, sell:75, count:6, exp:"", fav:false },
+        { bar:"6222000507301", title:"زيت الممتاز 1 لتر", cat:"زيوت وسمنات", unit:"piece", buy:94.00, sell:98, count:1, exp:"", fav:false },
+        { bar:"6223000263372", title:"زيت هنادي 1 لتر", cat:"زيوت وسمنات", unit:"piece", buy:95.00, sell:98, count:12, exp:"", fav:false },
+        { bar:"6222000512084", title:"زيت قلية 1 لتر", cat:"زيوت وسمنات", unit:"piece", buy:95.00, sell:98, count:9, exp:"", fav:false },
+        { bar:"6222000507233", title:"زيت هدية 1 لتر", cat:"زيوت وسمنات", unit:"piece", buy:92.60, sell:95, count:29, exp:"", fav:false },
+        { bar:"6223000264348", title:"زيت عافية عباد 2.2 لتر", cat:"زيوت وسمنات", unit:"piece", buy:247.50, sell:255, count:4, exp:"", fav:false },
+        { bar:"6222000508551", title:"زيت كريستال عباد 2.2 لتر", cat:"زيوت وسمنات", unit:"piece", buy:248.25, sell:255, count:5, exp:"", fav:false },
+        { bar:"6222000508575", title:"زيت كريستال ذرة 2.2 لتر", cat:"زيوت وسمنات", unit:"piece", buy:310.00, sell:320, count:3, exp:"", fav:false },
+        { bar:"6222000507172", title:"زيت هدية 4.5 لتر", cat:"زيوت وسمنات", unit:"piece", buy:412.00, sell:420, count:2, exp:"", fav:false },
+        { bar:"6222000512749", title:"زيت قلية 4.5 لتر", cat:"زيوت وسمنات", unit:"piece", buy:399.00, sell:410, count:6, exp:"", fav:false },
+        { bar:"6222000507264", title:"زيت كريستال عباد 5 لتر", cat:"زيوت وسمنات", unit:"piece", buy:570.00, sell:575, count:8, exp:"", fav:false },
+        { bar:"6223000263723", title:"زيت حلوة 4.5 لتر", cat:"زيوت وسمنات", unit:"piece", buy:396.32, sell:400, count:38, exp:"", fav:false },
+        { bar:"6224000264010", title:"زيت حلوة 1 لتر", cat:"زيوت وسمنات", unit:"piece", buy:91.72, sell:95, count:29, exp:"", fav:false },
+        { bar:"6223000264508", title:"جنة 700", cat:"زيوت وسمنات", unit:"piece", buy:97.00, sell:100, count:5, exp:"", fav:false },
+        { bar:"6223000260197", title:"روابي قشطة 700", cat:"زيوت وسمنات", unit:"piece", buy:97.00, sell:100, count:7, exp:"", fav:false },
+        { bar:"6223000264492", title:"روابي 700", cat:"زيوت وسمنات", unit:"piece", buy:97.00, sell:100, count:0, exp:"", fav:false },
+        { bar:"6222000502269", title:"كريستال أصفر 2 ك صافي", cat:"زيوت وسمنات", unit:"piece", buy:250.00, sell:255, count:2, exp:"", fav:false },
+        { bar:"6223000231203", title:"كلوريل أبيض", cat:"منظفات", unit:"piece", buy:19.50, sell:25, count:9, exp:"", fav:false },
+        { bar:"6251001221701", title:"مناديل فاين 2 بكرة", cat:"منظفات", unit:"piece", buy:13.00, sell:15, count:40, exp:"", fav:false },
+        { bar:"6251001210217", title:"مناديل فاين علبة", cat:"منظفات", unit:"piece", buy:23.80, sell:25, count:88, exp:"", fav:false },
+        { bar:"6222057606910", title:"أوكسي جل أسود كيس ب 3 ج", cat:"منظفات", unit:"piece", buy:2.15, sell:3, count:46, exp:"", fav:false },
+        { bar:"6223014217453", title:"أوكسي سائل كيس 35", cat:"منظفات", unit:"piece", buy:2.31, sell:5, count:67, exp:"", fav:false },
+        { bar:"6224000492502", title:"مناديل 2 بكرة كارما", cat:"منظفات", unit:"piece", buy:13.00, sell:15, count:18, exp:"", fav:false },
+        { bar:"6294018806004", title:"مناديل فاين 2 رول", cat:"منظفات", unit:"piece", buy:20.70, sell:25, count:3, exp:"", fav:false },
+        { bar:"6251001220575", title:"مناديل فاين", cat:"منظفات", unit:"piece", buy:58.43, sell:75, count:4, exp:"", fav:false },
+        { bar:"6222052600647", title:"بيروسول", cat:"منظفات", unit:"piece", buy:41.25, sell:50, count:12, exp:"", fav:false },
+        { bar:"6294018812579", title:"مناديل فاين 480 مناديل", cat:"منظفات", unit:"piece", buy:23.87, sell:30, count:4, exp:"", fav:false },
+        { bar:"6223001243816", title:"مناديل زينة الترا 480 مناديل", cat:"منظفات", unit:"piece", buy:27.45, sell:30, count:2, exp:"", fav:false },
+        { bar:"6223001244004", title:"مناديل زينة 400 مناديل", cat:"منظفات", unit:"piece", buy:20.22, sell:30, count:1, exp:"", fav:false },
+        { bar:"6224009939435", title:"مناديل هاي جين 40 مناديل", cat:"منظفات", unit:"piece", buy:25.97, sell:30, count:7, exp:"", fav:false },
+        { bar:"6223002550579", title:"صابون دوش 60 جم", cat:"منظفات", unit:"piece", buy:6.87, sell:10, count:52, exp:"", fav:false },
+        { bar:"6222000505390", title:"زيت هدية 700", cat:"زيوت وسمنات", unit:"piece", buy:71.00, sell:75, count:5, exp:"", fav:false }
+      ];
+
+      const $ = (id) => document.getElementById(id);
+      const load = (k, f) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? f; } catch { return f; } };
+      const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+      const money = (n) => `${Number(n || 0).toFixed(2)} ج.م`;
+      const localDayKey = (d = new Date()) => {
+        const dt = d instanceof Date ? d : new Date(d);
+        return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+      };
+      const billDayKey = (b) => (b && /^\d{4}-\d{2}-\d{2}$/.test(b.dayKey || "")) ? b.dayKey : localDayKey(b?.createdAt || b?.date || Date.now());
+      const filterBillsByMode = (list, mode, pickedDate) => {
+        const base = pickedDate || localDayKey();
+        return list.filter((b) => {
+          const k = billDayKey(b);
+          if (mode === "day") return k === base;
+          if (mode === "month") return k.slice(0, 7) === base.slice(0, 7);
+          if (mode === "year") return k.slice(0, 4) === base.slice(0, 4);
+          return true;
+        });
+      };
+
+      function addStockAvgBuy(item, addQty) {
+        const qAdd = Number(addQty);
+        if (!Number.isFinite(qAdd) || qAdd <= 0) return;
+        const raw = prompt(`سعر الشراء الجديد لـ "${item.title}" (الحالي: ${item.buy}):`, String(item.buy));
+        if (raw === null) return;
+        const pNew = Number(raw);
+        if (!Number.isFinite(pNew) || pNew < 0) return;
+        const qOld = Number(item.count) || 0;
+        const pOld = Number(item.buy) || 0;
+        item.buy = (qOld + qAdd) > 0 ? Number((((qOld * pOld) + (qAdd * pNew)) / (qOld + qAdd)).toFixed(2)) : pNew;
+        item.count = qOld + qAdd;
+        save(STORE.items, items);
+      }
+
+      let items = load(STORE.items, null);
+      if (!Array.isArray(items) || !items.length || localStorage.getItem("elprince_seed_ver") !== SEED_VERSION) {
+        items = importedItems.map((x, i) => ({ ...x, id: "imp_" + i }));
+        save(STORE.items, items);
+        localStorage.setItem("elprince_seed_ver", SEED_VERSION);
+      }
+      let bills = load(STORE.bills, []);
+      let shks = load(STORE.shks, []);
+      let reps = load(STORE.reps, []);
+      let exps = load(STORE.exp, []);
+      let promos = load(STORE.promos, []);
+      let holds = load(STORE.holds, []);
+
+      let bill = [], posCat = "الكل", invCat = "الكل", profUnlocked = false, ocrParsed = [];
+
+      function banner(msg) {
+        const el = $("banner-msg");
+        el.textContent = msg;
+        el.style.display = "block";
+        clearTimeout(banner._t);
+        banner._t = setTimeout(() => { el.style.display = "none"; }, 2500);
+      }
+
+      function tickClock() {
+        $("clock-txt").textContent = new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
+      }
+      tickClock(); setInterval(tickClock, 15000);
+
+      function renderCatBar(elId, active, onSelect) {
+        const cats = ["الكل", ...CATEGORIES];
+        $(elId).innerHTML = cats.map(c => `<button type="button" class="cat-chip ${c === active ? "active" : ""}" data-cat="${c}">${c}</button>`).join("");
+        $(elId).querySelectorAll(".cat-chip").forEach(b => b.onclick = () => onSelect(b.dataset.cat));
+      }
+
+      function renderFavorites() {
+        const favs = items.filter(x => x.fav);
+        $("fav-panel").style.display = favs.length ? "block" : "none";
+        $("fav-grid").innerHTML = favs.map(x => `<button type="button" class="item-tile" data-add="${x.id}"><div class="item-name">${x.title}</div><div class="item-price">${money(x.sell)}</div></button>`).join("");
+        $("fav-grid").querySelectorAll("[data-add]").forEach(b => b.onclick = () => addToBill(b.dataset.add));
+      }
+
+      function addToBill(id, qty = 1) {
+        const item = items.find(x => x.id === id);
+        if (!item || item.count <= 0) return banner("الصنف غير متاح");
+        const ex = bill.find(x => x.id === id);
+        const next = (ex ? ex.qty : 0) + qty;
+        if (next > item.count) return banner(`المتاح: ${item.count}`);
+        if (ex) ex.qty = next; else bill.push({ id: item.id, title: item.title, sell: item.sell, buy: item.buy, qty });
+        renderBill();
+      }
+
+      function renderPosItems() {
+        renderCatBar("pos-cat-bar", posCat, c => { posCat = c; renderPosItems(); });
+        const q = ($("barcode-search").value || "").trim().toLowerCase();
+        const list = items.filter(x => (posCat === "الكل" || x.cat === posCat) && (!q || x.title.toLowerCase().includes(q) || String(x.bar).includes(q)));
+        $("pos-items-grid").innerHTML = list.slice(0, 60).map(x => `<button type="button" class="item-tile" data-add="${x.id}"><div><div class="item-name">${x.title}</div><div class="item-info">${x.cat} • متاح: ${x.count}</div></div><div class="item-price">${money(x.sell)}</div></button>`).join("");
+        $("pos-items-grid").querySelectorAll("[data-add]").forEach(b => b.onclick = () => addToBill(b.dataset.add));
+      }
+
+      function calcBill() {
+        const sub = bill.reduce((s, x) => s + x.sell * x.qty, 0);
+        const disc = Math.max(0, Number($("bill-discount").value) || 0);
+        const promo = promos.find(p => p.id === $("bill-promo-select").value);
+        const pDisc = promo ? (promo.type === "percent" ? (sub * Number(promo.val)) / 100 : Number(promo.val)) : 0;
+        return { sub, disc: disc + pDisc, total: Math.max(0, sub - disc - pDisc) };
+      }
+
+      function renderBill() {
+        $("hold-count").textContent = holds.length;
+        $("bill-list").innerHTML = bill.length ? bill.map((x, i) => `<div class="bill-line"><div><div style="font-weight:800;">${x.title}</div><div style="font-size:.76rem;color:var(--muted);">${money(x.sell)} × ${x.qty}</div></div><div class="stepper"><button type="button" data-d="-1" data-i="${i}">-</button><strong>${x.qty}</strong><button type="button" data-d="1" data-i="${i}">+</button></div></div>`).join("") : `<div class="record-sub">الفاتورة فارغة.</div>`;
+        $("bill-list").querySelectorAll("[data-d]").forEach(b => b.onclick = () => {
+          const i = +b.dataset.i, d = +b.dataset.d, line = bill[i];
+          const inv = items.find(x => x.id === line.id);
+          const nq = line.qty + d;
+          if (nq <= 0) bill.splice(i, 1); else if (inv && nq > inv.count) return banner(`المتاح: ${inv.count}`); else line.qty = nq;
+          renderBill();
+        });
+        const t = calcBill();
+        $("bill-sub").textContent = money(t.sub);
+        $("bill-total").textContent = money(t.total);
+      }
+
+      function renderInventory() {
+        renderCatBar("inv-cat-bar", invCat, c => { invCat = c; renderInventory(); });
+        const list = items.filter(x => invCat === "الكل" || x.cat === invCat);
+        $("inv-records").innerHTML = list.map(x => `
+          <div class="record-card">
+            <div class="record-top"><span>${x.title}</span><span class="pill pill-red">${money(x.sell)}</span></div>
+            <div class="record-sub"><span>باركود: ${x.bar} | شراء: ${x.buy} | مخزون: ${x.count}</span><span>قسم: ${x.cat}</span></div>
+            <div class="form-row" style="margin-top:6px;margin-bottom:0;">
+              <button type="button" class="btn-secondary btn-mini" data-plus="${x.id}">+ كمية</button>
+              <button type="button" class="btn-secondary btn-mini" data-sell="${x.id}">تغيير سعر البيع</button>
+              <button type="button" class="btn-secondary btn-mini" data-cat-change="${x.id}">تبديل القسم</button>
+              <button type="button" class="btn-secondary btn-mini" data-del="${x.id}">حذف</button>
+            </div>
+          </div>
+        `).join("");
+        $("inv-records").querySelectorAll("[data-plus]").forEach(b => b.onclick = () => {
+          const it = items.find(x => x.id === b.dataset.plus);
+          if (!it) return;
+          const q = prompt(`كمية إضافية لـ "${it.title}":`, "1");
+          if (q === null) return;
+          addStockAvgBuy(it, q);
+          renderInventory(); renderPosItems(); renderProf();
+        });
+        $("inv-records").querySelectorAll("[data-sell]").forEach(b => b.onclick = () => {
+          const it = items.find(x => x.id === b.dataset.sell);
+          if (!it) return;
+          const raw = prompt(`سعر البيع الجديد لـ "${it.title}" (الحالي: ${it.sell}):`, String(it.sell));
+          if (raw === null) return;
+          const p = Number(raw);
+          if (!Number.isFinite(p) || p < 0) return banner("سعر غير صالح");
+          it.sell = p;
+          save(STORE.items, items);
+          renderInventory(); renderPosItems(); renderFavorites(); banner("تم تحديث سعر البيع");
+        });
+        $("inv-records").querySelectorAll("[data-cat-change]").forEach(b => b.onclick = () => {
+          const it = items.find(x => x.id === b.dataset.catChange);
+          if (!it) return;
+          const listTxt = CATEGORIES.map((c, i) => `${i + 1}. ${c}`).join("\n");
+          const raw = prompt(`اختر رقم القسم الجديد لـ "${it.title}" (الحالي: ${it.cat}):\n${listTxt}`);
+          if (raw === null) return;
+          const idx = Number(raw) - 1;
+          const picked = CATEGORIES[idx] || (CATEGORIES.includes(raw.trim()) ? raw.trim() : null);
+          if (!picked) return banner("اختيار غير صالح");
+          it.cat = picked;
+          save(STORE.items, items);
+          renderInventory(); renderPosItems(); renderFavorites(); banner(`تم نقل الصنف إلى: ${picked}`);
+        });
+        $("inv-records").querySelectorAll("[data-del]").forEach(b => b.onclick = () => {
+          items = items.filter(x => x.id !== b.dataset.del);
+          save(STORE.items, items); renderInventory(); renderPosItems(); renderProf();
+        });
+      }
+
+      function renderProf() {
+        if (!profUnlocked) return;
+        const mode = $("prof-mode").value, picked = $("prof-date-picker").value;
+        const fBills = filterBillsByMode(bills, mode, picked);
+        const sales = fBills.reduce((s, b) => s + (b.returned ? 0 : Number(b.total || 0)), 0);
+        const cost = fBills.reduce((s, b) => s + (b.returned ? 0 : (b.lines || []).reduce((ls, l) => ls + (l.buy || 0) * (l.qty || 0), 0)), 0);
+        const expSum = exps.reduce((s, e) => s + Number(e.val || 0), 0);
+        const stockVal = items.reduce((s, x) => s + (Number(x.buy) || 0) * (Number(x.count) || 0), 0);
+        $("out-sales").textContent = money(sales);
+        $("out-profit").textContent = money(sales - cost - expSum);
+        $("out-exp").textContent = money(expSum);
+        $("out-stock").textContent = money(stockVal);
+        $("prof-records").innerHTML = fBills.slice().reverse().map(b => `<div class="record-card"><div class="record-top"><span>فاتورة #${b.id.slice(-4)}</span><span>${money(b.total)}</span></div><div class="record-sub"><span>${billDayKey(b)} • ${b.payType}</span><button type="button" class="btn-secondary btn-mini" data-ret="${b.id}">${b.returned ? "مرتجع" : "مرتجع"}</button></div></div>`).join("");
+        $("prof-records").querySelectorAll("[data-ret]").forEach(btn => btn.onclick = () => {
+          const b = bills.find(x => x.id === btn.dataset.ret);
+          if (!b || b.returned) return;
+          b.returned = true;
+          (b.lines || []).forEach(l => { const it = items.find(x => x.id === l.id); if (it) it.count += l.qty; });
+          save(STORE.bills, bills); save(STORE.items, items); renderProf(); renderInventory(); renderPosItems();
+        });
+      }
+
+      $("btn-finish-sale").onclick = () => {
+        if (!bill.length) return banner("الفاتورة فارغة");
+        const t = calcBill();
+        bill.forEach(l => { const it = items.find(x => x.id === l.id); if (it) it.count = Math.max(0, it.count - l.qty); });
+        bills.push({ id: "b_" + Date.now(), dayKey: localDayKey(), createdAt: Date.now(), total: t.total, disc: t.disc, payType: $("bill-pay-type").value, lines: bill.map(x => ({ ...x })) });
+        save(STORE.items, items); save(STORE.bills, bills);
+        bill = []; $("bill-discount").value = ""; renderBill(); renderPosItems(); renderInventory(); renderProf();
+        banner("تم إتمام البيع");
+      };
+
+      $("btn-clear-bill").onclick = () => { bill = []; renderBill(); };
+      $("btn-hold-bill").onclick = () => { if (!bill.length) return; holds.push([...bill]); save(STORE.holds, holds); bill = []; renderBill(); };
+      $("btn-resume-bill").onclick = () => { if (!holds.length) return; bill = holds.pop(); save(STORE.holds, holds); renderBill(); };
+      $("bill-discount").oninput = $("bill-promo-select").onchange = renderBill;
+      $("bill-pay-type").onchange = () => { $("pos-shk-inputs").style.display = $("bill-pay-type").value === "شك" ? "flex" : "none"; };
+      $("barcode-search").oninput = renderPosItems;
+      $("btn-add-code").onclick = () => {
+        const q = ($("barcode-search").value || "").trim();
+        const it = items.find(x => String(x.bar) === q || x.title.includes(q));
+        if (!it) return banner("الصنف غير موجود");
+        addToBill(it.id); $("barcode-search").value = "";
+      };
+
+      $("inv-cat").innerHTML = CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join("");
+      $("prof-date-picker").value = localDayKey();
+      $("inv-add-form").onsubmit = (e) => {
+        e.preventDefault();
+        const bar = $("inv-bar").value.trim(), title = $("inv-title").value.trim(), cat = $("inv-cat").value, unit = $("inv-unit").value;
+        const buy = Number($("inv-buy").value), sell = Number($("inv-sell").value), count = Number($("inv-count").value), exp = $("inv-exp").value, fav = $("inv-fav").checked;
+        const ex = items.find(x => String(x.bar) === bar);
+        if (ex) {
+          const qOld = Number(ex.count) || 0, pOld = Number(ex.buy) || 0;
+          ex.buy = (qOld + count) > 0 ? Number((((qOld * pOld) + (count * buy)) / (qOld + count)).toFixed(2)) : buy;
+          ex.count = qOld + count; ex.sell = sell; ex.title = title; ex.cat = cat; ex.unit = unit; ex.exp = exp; ex.fav = fav;
+        } else items.unshift({ id: "i_" + Date.now(), bar, title, cat, unit, buy, sell, count, exp, fav });
+        save(STORE.items, items); e.target.reset(); renderInventory(); renderPosItems(); renderFavorites(); banner("تم الحفظ والدمج");
+      };
+
+      $("btn-unlock-prof").onclick = () => {
+        if ($("prof-pin-input").value === PROFIT_PASS) { profUnlocked = true; $("prof-lock-box").style.display = "none"; $("prof-unlocked-content").style.display = "block"; renderProf(); }
+        else banner("كلمة السر غير صحيحة");
+      };
+      $("btn-lock-prof").onclick = () => { profUnlocked = false; $("prof-lock-box").style.display = "block"; $("prof-unlocked-content").style.display = "none"; };
+      $("prof-mode").onchange = $("prof-date-picker").onchange = renderProf;
+      $("btn-prof-today").onclick = () => { $("prof-date-picker").value = localDayKey(); renderProf(); };
+
+      $("exp-add-form").onsubmit = (e) => {
+        e.preventDefault();
+        exps.push({ id: "e_" + Date.now(), dayKey: localDayKey(), title: $("exp-title").value.trim(), type: $("exp-type").value, val: Number($("exp-val").value) });
+        save(STORE.exp, exps); e.target.reset(); renderProf();
+      };
+
+      document.querySelectorAll(".bar-btn").forEach(btn => btn.onclick = () => {
+        document.querySelectorAll(".bar-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+        btn.classList.add("active");
+        $("view-" + btn.dataset.v).classList.add("active");
+        if (btn.dataset.v === "inv") renderInventory();
+        if (btn.dataset.v === "prof") renderProf();
+      });
+
+      document.querySelectorAll("[data-ai-q]").forEach(b => b.onclick = () => {
+        $("ai-prompt-input").value = b.dataset.aiQ;
+        $("btn-ai-send").click();
+      });
+
+      $("btn-ai-send").onclick = () => {
+        const q = ($("ai-prompt-input").value || "").trim();
+        const ql = q.toLowerCase();
+        const box = $("ai-reply-box");
+
+        const lowItems = items.filter(x => Number(x.count || 0) <= LOW_STOCK_THRESHOLD);
+        const zeroItems = items.filter(x => Number(x.count || 0) === 0);
+        const stockCost = items.reduce((s, x) => s + (Number(x.buy) || 0) * (Number(x.count) || 0), 0);
+
+        const today = localDayKey();
+        const todayBills = bills.filter(b => !b.returned && billDayKey(b) === today);
+        const todaySales = todayBills.reduce((s, b) => s + Number(b.total || 0), 0);
+
+        const soonExp = items.filter(x => x.exp && /^\d{4}-\d{2}-\d{2}$/.test(x.exp)).sort((a, b) => a.exp.localeCompare(b.exp));
+        const openShks = shks.filter(s => !s.settled);
+        const openReps = reps.filter(r => !r.settled);
+
+        const badPrices = items.filter(x => Number(x.sell || 0) > 0 && Number(x.buy || 0) > Number(x.sell || 0));
+
+        const soldMap = new Map();
+        bills.filter(b => !b.returned).forEach(b => (b.lines || []).forEach(l => {
+          soldMap.set(l.title, (soldMap.get(l.title) || 0) + Number(l.qty || 0));
+        }));
+        const topSold = [...soldMap.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
+
+        if (ql.includes("نواقص") || ql.includes("ناقص") || ql.includes("قليل")) {
+          box.textContent =
+            `النواقص (<= ${LOW_STOCK_THRESHOLD}): ${lowItems.length} صنف (منها ${zeroItems.length} منتهي = 0)\n` +
+            (lowItems.length ? lowItems.slice(0, 20).map(x => `• ${x.title} (${x.count})`).join("\n") : "لا توجد نواقص.");
+          return;
+        }
+
+        if (ql.includes("صلاح") || ql.includes("انتهاء") || ql.includes("exp")) {
+          box.textContent = soonExp.length
+            ? "أقرب تواريخ صلاحية:\n" + soonExp.slice(0, 15).map(x => `• ${x.title} — ${x.exp}`).join("\n")
+            : "لا توجد تواريخ صلاحية مسجلة على الأصناف حاليًا.";
+          return;
+        }
+
+        if (ql.includes("مندوب")) {
+          box.textContent = openReps.length
+            ? `المندوبين المفتوحين (${openReps.length}):\n` + openReps.slice(0, 15).map(r => `• ${r.name || ""} (${r.company || ""}) — ${money(r.val)} [${r.side || ""}]`).join("\n")
+            : "لا توجد حسابات مندوبين مفتوحة.";
+          return;
+        }
+
+        if (ql.includes("شك")) {
+          box.textContent = openShks.length
+            ? `الشكك المفتوحة (${openShks.length}):\n` + openShks.slice(0, 15).map(s => `• #${s.no || ""} ${s.name || ""} — ${money(s.val)} [${s.side || ""}]`).join("\n")
+            : "لا توجد شكك مفتوحة.";
+          return;
+        }
+
+        if (ql.includes("مبيع") || ql.includes("ربح") || ql.includes("أعلى") || ql.includes("اكثر")) {
+          box.textContent =
+            `مبيعات اليوم (${today}): ${money(todaySales)} (${todayBills.length} فاتورة)\n` +
+            (topSold.length ? "الأكثر مبيعًا:\n" + topSold.map(([t, c]) => `• ${t}: ${c}`).join("\n") : "لا توجد مبيعات مسجلة بعد.");
+          return;
+        }
+
+        if (ql.includes("سعر") || ql.includes("خطأ") || ql.includes("غلط")) {
+          box.textContent = badPrices.length
+            ? `أصناف سعر الشراء فيها أكبر من البيع (${badPrices.length}):\n` + badPrices.slice(0, 15).map(x => `• ${x.title}: شراء ${x.buy} / بيع ${x.sell}`).join("\n")
+            : "لا توجد فروق أسعار ظاهرة.";
+          return;
+        }
+
+        if (q && !ql.includes("ملخص")) {
+          const matches = items.filter(x => x.title.toLowerCase().includes(ql) || String(x.bar).includes(ql));
+          if (matches.length) {
+            box.textContent = `نتائج البحث عن "${q}" (${matches.length}):\n` + matches.slice(0, 12).map(x => `• ${x.title} | باركود: ${x.bar} | بيع: ${money(x.sell)} | مخزون: ${x.count}`).join("\n");
+            return;
+          }
+        }
+
+        box.textContent =
+          `ملخص النظام:\n` +
+          `• إجمالي الأصناف: ${items.length}\n` +
+          `• قيمة المخزون (شراء): ${money(stockCost)}\n` +
+          `• نواقص (<= ${LOW_STOCK_THRESHOLD}): ${lowItems.length} (منتهي: ${zeroItems.length})\n` +
+          `• مبيعات اليوم: ${money(todaySales)}\n` +
+          `• شكك مفتوحة: ${openShks.length} | مندوبين مفتوحين: ${openReps.length}\n` +
+          (badPrices.length ? `• تنبيه أسعار (شراء > بيع): ${badPrices.length} صنف` : `• الأسعار سليمة`);
+      };
+
+      renderFavorites(); renderPosItems(); renderBill();
+    })();
+  </script>
+</body></html>
